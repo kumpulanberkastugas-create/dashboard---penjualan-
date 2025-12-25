@@ -1,0 +1,471 @@
+index.html 
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard Kinerja Penjualan Multi-Platform</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background-color: #fff0f4;
+  }
+  header {
+    background-color: #f7a9b8;
+    text-align: center;
+    padding: 15px 10px;
+    font-weight: 700;
+    font-size: 24px;
+    color: #222;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header small {
+    font-weight: 500;
+    font-size: 14px;
+    display: block;
+    margin-top: 4px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 15px;
+  }
+  .filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .filter-group {
+    background: white;
+    border-radius: 8px;
+    padding: 5px 10px;
+    box-shadow: 0 0 3px rgba(0,0,0,0.1);
+  }
+  .filter-group label {
+    font-weight: 600;
+    font-size: 14px;
+    display: block;
+    text-align: center;
+    margin-bottom: 5px;
+  }
+  .filter-item {
+    background-color: #d8e2f4;
+    margin: 3px 2px;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-item.active {
+    background-color: #8faedb;
+    color: white;
+  }
+
+  .metrics {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 25px;
+  }
+  .metric-box {
+    background-color: #f7a9b8;
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-width: 120px;
+    color: #222;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .metric-box strong {
+    font-weight: 700;
+    font-size: 20px;
+    display: block;
+  }
+
+  /* Grid for charts, 2 columns and rows as needed */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(350px,1fr));
+    gap: 20px;
+  }
+
+  /* Pie legend small */
+  .pie-legend {
+    font-size: 14px;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .pie-legend span {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>🛒 DASHBOARD</div>
+  <small>KINERJA PENJUALAN MULTI-PLATFORM</small>
+</header>
+
+<div class="container">
+
+  <!-- Filter Section -->
+  <div class="filters" id="filters">
+    <div class="filter-group" data-filter-group="Status">
+      <label>Status</label>
+      <div class="filter-item" data-filter="Cancelled">Cancelled</div>
+      <div class="filter-item" data-filter="Completed">Completed</div>
+      <div class="filter-item" data-filter="Pending">Pending</div>
+      <div class="filter-item" data-filter="Returned">Returned</div>
+      <div class="filter-item" data-filter="Shipped">Shipped</div>
+    </div>
+    <div class="filter-group" data-filter-group="Platform">
+      <label>Platform</label>
+      <div class="filter-item" data-filter="Toko Biru">Toko Biru</div>
+      <div class="filter-item" data-filter="Toko Hijau">Toko Hijau</div>
+      <div class="filter-item" data-filter="Toko Orange">Toko Orange</div>
+      <div class="filter-item" data-filter="Toko Ungu">Toko Ungu</div>
+      <div class="filter-item" data-filter="TokTok">TokTok</div>
+    </div>
+    <div class="filter-group" data-filter-group="Discount">
+      <label>Discount</label>
+      <div class="filter-item" data-filter="All Out">All Out</div>
+      <div class="filter-item" data-filter="Normal">Normal</div>
+      <div class="filter-item" data-filter="Rendah">Rendah</div>
+      <div class="filter-item" data-filter="Sangat Rendah">Sangat Rendah</div>
+      <div class="filter-item" data-filter="Tinggi">Tinggi</div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric-box">
+      Total Penjualan
+      <strong id="total-sales">Rp 231,538,050</strong>
+    </div>
+    <div class="metric-box">
+      Rerata Transaksi
+      <strong id="avg-transaction">Rp 115,769</strong>
+    </div>
+    <div class="metric-box">
+      Total Order
+      <strong id="total-order">2000</strong>
+    </div>
+    <div class="metric-box">
+      Rating
+      <strong id="rating">★★★☆☆ (3.0 / 5)</strong>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+
+    <!-- Total Sales per Platform -->
+    <div>
+      <canvas id="salesPerPlatform"></canvas>
+    </div>
+
+    <!-- Top 10 Products -->
+    <div>
+      <canvas id="topProducts"></canvas>
+    </div>
+
+    <!-- Payment Method Pie -->
+    <div>
+      <canvas id="paymentMethodPie"></canvas>
+      <div class="pie-legend">
+        <span style="background:#ef476f;"></span> COD
+        <span style="background:#3b82f6; margin-left: 12px;"></span> e-Wallet
+        <span style="background:#60a5fa; margin-left: 12px;"></span> Kartu Kredit
+        <span style="background:#64748b; margin-left: 12px;"></span> Transfer Bank
+      </div>
+    </div>
+
+    <!-- Order Gender Pie -->
+    <div>
+      <canvas id="orderGenderPie"></canvas>
+      <div class="pie-legend">
+        <span style="background:#fca5a5;"></span> Perempuan
+        <span style="background:#60a5fa; margin-left: 12px;"></span> Laki-laki
+      </div>
+    </div>
+
+    <!-- Monthly Sales Line Chart -->
+    <div style="grid-column: span 2;">
+      <canvas id="monthlySales"></canvas>
+    </div>
+
+    <!-- Rating Bar Chart -->
+    <div>
+      <canvas id="ratingBar"></canvas>
+    </div>
+
+    <!-- Payment Method Bar Chart -->
+    <div>
+      <canvas id="paymentMethodBar"></canvas>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Data from dashboard image
+const salesPerPlatformData = {
+  labels: ["Toko Biru","Toko Hijau","Toko Orange","Toko Ungu","TokTok"],
+  datasets: [{
+    label: 'Total Penjualan',
+    data: [46046, 46575, 44983, 47478, 46457],
+    backgroundColor: '#7a92cb'
+  }]
+};
+
+const topProductsData = {
+  labels: [
+    "Garam - Brand C",
+    "Daging Ayam - Brand A",
+    "Depune Terigu - Brand B",
+    "Daging Ayam - Brand C",
+    "Telur Ayam - Brand B",
+    "Minyak Goreng - Brand A",
+    "Gula Pasir - Brand C",
+    "Telur Ayam - Brand A",
+    "Susu Bubuk - Brand B",
+    "Susu Bubuk - Brand C"
+  ],
+  datasets: [{
+    label: 'Jumlah Terjual',
+    data: [267, 259, 254, 250, 247, 247, 238, 235, 229, 224],
+    backgroundColor: '#9ca8d3'
+  }]
+};
+
+const paymentMethodPieData = {
+  labels: ["COD", "e-Wallet", "Kartu Kredit", "Transfer Bank"],
+  datasets: [{
+    data: [26, 25, 25, 24],
+    backgroundColor: ['#ef476f', '#3b82f6', '#60a5fa', '#64748b']
+  }]
+};
+
+const orderGenderPieData = {
+  labels: ["Perempuan", "Laki-laki"],
+  datasets: [{
+    data: [80, 20],
+    backgroundColor: ['#fca5a5', '#60a5fa']
+  }]
+};
+
+const monthlySalesData = {
+  labels: ["Sep 2024", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep 2025"],
+  datasets: [
+    {
+      label: "Total Discount",
+      data: [739, 1306, 1132, 969, 1205, 955, 1108, 1029, 1236, 1338, 1281, 1242, 569],
+      borderColor: "#2563eb",
+      fill: false,
+      tension: 0.4,
+      yAxisID: 'y'
+    },
+    {
+      label: "Total Shipping Free",
+      data: [4950, 8301, 7597, 8413, 8860, 7364, 8159, 8384, 8936, 9458, 9615, 9726, 9293],
+      borderColor: "#e02424",
+      fill: false,
+      tension: 0.4,
+      yAxisID: 'y'
+    },
+    {
+      label: "Sales",
+      data: [11908, 18885, 18481, 16768, 16061, 18203, 18197, 20295, 22167, 22001, 19729, 9726, 9293],
+      borderColor: "#fbbf24",
+      fill: false,
+      tension: 0.4,
+      yAxisID: 'y'
+    }
+  ]
+};
+
+const ratingBarData = {
+  labels: ["Buruk", "Sangat Baik", "Standar"],
+  datasets: [
+    {
+      label: 'Laki-laki',
+      data: [151, 171, 77],
+      backgroundColor: '#60a5fa',
+    },
+    {
+      label: 'Perempuan',
+      data: [664, 642, 295],
+      backgroundColor: '#f8365f',
+    }
+  ]
+};
+
+const paymentMethodBarData = {
+  labels: ["COD", "e-Wallet", "Kartu Kredit", "Transfer Bank"],
+  datasets: [
+    {
+      label: 'Laki-laki',
+      data: [110, 88, 107, 94],
+      backgroundColor: '#60a5fa',
+    },
+    {
+      label: 'Perempuan',
+      data: [389, 379, 412, 421],
+      backgroundColor: '#f8365f',
+    }
+  ]
+};
+
+// Chart config helper functions
+const createBarChart = (ctx, data, options = {}) => {
+  return new Chart(ctx, {
+    type: 'bar',
+    data: data,
+    options: Object.assign({
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true,
+          ticks: { stepSize: 5000 }
+        }
+      }
+    }, options)
+  });
+};
+
+const createHorizontalBarChart = (ctx, data, options = {}) => {
+  return new Chart(ctx, {
+    type: 'bar',
+    data: data,
+    options: Object.assign({
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true }
+      },
+      scales: {
+        x: {
+          beginAtZero: true
+        }
+      }
+    }, options)
+  });
+};
+
+const createPieChart = (ctx, data, options={}) => {
+  return new Chart(ctx, {
+    type: 'pie',
+    data: data,
+    options: Object.assign({
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { enabled: true } }
+    }, options)
+  });
+};
+
+const createStackedBarChart = (ctx, data, options={}) => {
+  return new Chart(ctx, {
+    type: 'bar',
+    data: data,
+    options: Object.assign({
+      responsive: true,
+      plugins: { legend: { display: true }, tooltip: { enabled: true } },
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, beginAtZero: true }
+      }
+    }, options)
+  });
+};
+
+const createLineChart = (ctx, data, options = {}) => {
+  return new Chart(ctx, {
+    type: 'line',
+    data: data,
+    options: Object.assign({
+      responsive: true,
+      plugins: {
+        legend: { display: true },
+        tooltip: { enabled: true }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }, options)
+  });
+};
+
+// Initialize charts
+const salesPerPlatformCtx = document.getElementById('salesPerPlatform').getContext('2d');
+const salesPerPlatformChart = createBarChart(salesPerPlatformCtx, {
+  labels: salesPerPlatformData.labels,
+  datasets: [{
+    label: salesPerPlatformData.datasets[0].label,
+    data: salesPerPlatformData.datasets[0].data,
+    backgroundColor: '#7a92cb'
+  }]
+});
+
+const topProductsCtx = document.getElementById('topProducts').getContext('2d');
+const topProductsChart = createHorizontalBarChart(topProductsCtx, {
+  labels: topProductsData.labels,
+  datasets: [{
+    label: 'Jumlah Terjual',
+    data: topProductsData.datasets[0].data,
+    backgroundColor: '#9ca8d3'
+  }]
+});
+
+const paymentMethodPieCtx = document.getElementById('paymentMethodPie').getContext('2d');
+const paymentMethodPieChart = createPieChart(paymentMethodPieCtx, paymentMethodPieData);
+
+const orderGenderPieCtx = document.getElementById('orderGenderPie').getContext('2d');
+const orderGenderPieChart = createPieChart(orderGenderPieCtx, orderGenderPieData);
+
+const monthlySalesCtx = document.getElementById('monthlySales').getContext('2d');
+const monthlySalesChart = createLineChart(monthlySalesCtx, monthlySalesData, {
+  scales: {
+    y: {
+      beginAtZero: true,
+    }
+  },
+  interaction: {
+    intersect: false,
+  }
+});
+
+const ratingBarCtx = document.getElementById('ratingBar').getContext('2d');
+const ratingBarChart = createStackedBarChart(ratingBarCtx, ratingBarData);
+
+const paymentMethodBarCtx = document.getElementById('paymentMethodBar').getContext('2d');
+const paymentMethodBarChart = createStackedBarChart(paymentMethodBarCtx, paymentMethodBarData);
+
+
+// Optional: Filter logic (toggle selection)
+const filters = document.getElementById('filters');
+filters.querySelectorAll('.filter-item').forEach(item => {
+  item.addEventListener('click', () => {
+    item.classList.toggle('active');
+    // Bisa menambah logika filter update chart disini.
+    // Misal kumpulkan semua selected filter, filter data dan update chart dengan chart.update()
+  });
+});
+
+</script>
+</body>
+</html>
